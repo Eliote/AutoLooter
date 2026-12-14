@@ -11,7 +11,11 @@ module.priority = 1300
 local reason = Color.GREEN .. L["Partial Stack"]
 
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
-local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+local GetContainerNumSlots = C_Container.GetContainerNumSlots
+local GetContainerItemID = C_Container.GetContainerItemID
+local GetContainerItemInfo = C_Container.GetContainerItemInfo
+
+local LAST_BAG = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS
 
 -- the bags are not updated while we are looting, so we need to track what was already picked from the current loot
 local pendingItems = {}
@@ -41,9 +45,20 @@ function module:FitsInPartialStack(id, nQuantity)
 	local _, _, _, _, _, _, _, iStackCount = GetItemInfo(id)
 	if not iStackCount then return false end
 
-	-- full stacks don't matter, only what is left after them
-	local iPartial = (GetItemCount(id) + (pendingItems[id] or 0)) % iStackCount
-	return iPartial > 0 and (iPartial + nQuantity) <= iStackCount
+	local iFreeSpace = module:GetFreeSpaceInStacks(id, iStackCount) - (pendingItems[id] or 0)
+	return iFreeSpace > 0 and nQuantity <= iFreeSpace
+end
+
+function module:GetFreeSpaceInStacks(id, iStackCount)
+	local iFreeSpace = 0
+	for bag = 0, LAST_BAG do
+		for slot = 1, GetContainerNumSlots(bag) do
+			if GetContainerItemID(bag, slot) == id then
+				iFreeSpace = iFreeSpace + (iStackCount - GetContainerItemInfo(bag, slot).stackCount)
+			end
+		end
+	end
+	return iFreeSpace
 end
 
 function module:GetOptions()
