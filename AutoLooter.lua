@@ -159,6 +159,7 @@ function AutoLooter:OnInitialize()
 			close = false,
 			rarity = 2,
 			price = 40000,
+			pricePerSlot = false,
 			alertSound = "Sound/creature/Murloc/mMurlocAggroOld.ogg",
 			typeTable = {}, --CreateAHTable(),
 			ignoreGreys = false,
