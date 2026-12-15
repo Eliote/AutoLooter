@@ -11,6 +11,7 @@ module.priority = 1300
 local reason = Color.GREEN .. L["Partial Stack"]
 
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 local GetContainerNumSlots = C_Container.GetContainerNumSlots
 local GetContainerItemID = C_Container.GetContainerItemID
 local GetContainerItemInfo = C_Container.GetContainerItemInfo
@@ -42,10 +43,22 @@ function module.Finish()
 end
 
 function module:FitsInPartialStack(id, nQuantity)
-	local _, _, _, _, _, _, _, iStackCount = GetItemInfo(id)
-	if not iStackCount then return false end
+	local iItemCount = GetItemCount(id)
+	-- bail early if we don't even have the item
+	if iItemCount == 0 then return false end
 
-	local iFreeSpace = module:GetFreeSpaceInStacks(id, iStackCount) - (pendingItems[id] or 0)
+	local _, _, _, _, _, _, _, iStackCount = GetItemInfo(id)
+	-- bail on items that don't stack (or its info isn't loaded yet)
+	if not iStackCount or iStackCount == 1 then return false end
+
+	local iPending = pendingItems[id] or 0
+	local iPartial = iItemCount % iStackCount
+
+	-- fast check before going slot by slot
+	if iPartial > 0 and (iStackCount - iPartial - iPending) >= nQuantity then return true end
+
+	-- the total can't tell split stacks (13 + 7) from a full one (20), so only now we check each bag slot
+	local iFreeSpace = module:GetFreeSpaceInStacks(id, iStackCount) - iPending
 	return iFreeSpace > 0 and nQuantity <= iFreeSpace
 end
 
