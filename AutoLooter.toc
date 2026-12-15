@@ -36,6 +36,7 @@ modules\FishingIgnore.lua
 modules\IgnoreBOP.lua
 modules\Locked.lua
 modules\Money.lua
+modules\PartialStack.lua
 modules\Price.lua
 modules\Quest.lua
 modules\Rarity.lua
